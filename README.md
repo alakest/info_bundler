@@ -6,9 +6,11 @@ This script is designed to handle a large number of emails by processing them in
 
 ## How it Works
 
-The script reads its configuration from a `config.json` file. When you start the process, it creates a time-based trigger that runs the main export function every 10 minutes.
+The script is configured using a `config.json` file where you can define multiple "export jobs". Each job consists of a Gmail search query and a destination Google Drive folder.
 
-Each time it runs, the script processes a batch of emails. To keep track of which emails have already been converted, it creates and applies a Gmail label called **"PDF-Exported"** to each processed email thread. The script then automatically stops itself once all matching emails have been processed.
+When you start the process, the script creates a time-based trigger that runs every 10 minutes. On each run, it processes a batch of emails for one of the jobs, then moves to the next job on the subsequent run (round-robin style).
+
+To keep track of which emails have already been converted, it applies a Gmail label called **"PDF-Exported"** to each processed email thread. This prevents the same email from being exported multiple times, even if it matches queries from different jobs. The script automatically stops itself after it has cycled through all jobs and found no new emails to process in any of them.
 
 ## Setup Instructions
 
@@ -25,15 +27,27 @@ Follow these steps to set up and use the script:
 ### 2. Create the Configuration File
 1.  In your Google Drive, create a new folder named `Email Exporter Config`.
 2.  Inside this folder, create a new file named `config.json`.
-3.  Open `config.json` and add your configuration:
+3.  Open `config.json` and add your configurations as a JSON array. Each object in the array is a separate export job.
+
+    **Example `config.json` with multiple jobs:**
     ```json
-    {
-      "gmailQuery": "label:your-label-name",
-      "driveFolderName": "My Exported Emails"
-    }
+    [
+      {
+        "gmailQuery": "label:invoices has:attachment",
+        "driveFolderName": "Company Invoices"
+      },
+      {
+        "gmailQuery": "from:important-client@example.com",
+        "driveFolderName": "Important Client Emails"
+      },
+      {
+        "gmailQuery": "subject:\"Weekly Report\"",
+        "driveFolderName": "Project Weekly Reports"
+      }
+    ]
     ```
-    -   **`gmailQuery`**: The search query to find the emails you want to export. The script will automatically exclude emails already labeled "PDF-Exported".
-    -   **`driveFolderName`**: The name of the Google Drive folder where the PDFs will be saved. The script will create it if it doesn't exist.
+    -   **`gmailQuery`**: The search query to find the emails for a specific job.
+    -   **`driveFolderName`**: The name of the Google Drive folder where PDFs for that job will be saved. The script will create it if it doesn't exist.
 
 ### 3. Run the Script
 
