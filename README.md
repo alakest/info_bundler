@@ -58,7 +58,13 @@ When you first run `startExport`, Google will ask for permission to access your 
 1.  Click **Review permissions**.
 2.  Choose your Google account.
 3.  You may see a warning that the app isn't verified. Click **Advanced**, then **Go to [Your Project Name] (unsafe)**.
-4.  **Important**: This script now requires permission to **modify** your Gmail data (to add the "PDF-Exported" label). Review the permissions and click **Allow** if you are comfortable with this.
+4.  **Important**: This script requires several permissions to function correctly:
+    -   **View and manage your spreadsheets in Google Drive**: This is a default permission, but not strictly used.
+    -   **View and manage your files in Google Drive**: Required to create the output folder and save the PDF files.
+    -   **Read, compose, send, and permanently delete all your email from Gmail**: This is the `gmail.modify` scope. It's required so the script can add the "PDF-Exported" label to emails it has processed.
+    -   **Manage your Google Apps Script projects, triggers, and script executions**: This is required so the script can create and delete the time-based trigger for the batching process to work.
+
+    Review the requested permissions during the authorization flow and click **Allow** if you are comfortable with them.
 
 ### 5. Check the Results
 
