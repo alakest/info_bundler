@@ -47,7 +47,7 @@ Follow these steps to set up and use the script:
     ]
     ```
     -   **`gmailQuery`**: The search query to find the emails for a specific job.
-    -   **`driveFolderName`**: The name of the Google Drive folder where PDFs for that job will be saved. The script will create it if it doesn't exist.
+    -   **`driveFolderName`**: The name of the Google Drive folder where PDFs for that job will be saved. You can specify nested folders using a `/` separator (e.g., `"Exports/Invoices"`). The script will create the entire path if it doesn't exist.
 
 ### 3. Run the Script
 

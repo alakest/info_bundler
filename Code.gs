@@ -183,11 +183,25 @@ function getConfig() {
 }
 
 /**
- * Retrieves or creates a Google Drive folder.
+ * Retrieves or creates a Google Drive folder, supporting nested paths.
+ * @param {string} path The folder path, e.g., "Parent/Child/Grandchild".
+ * @returns {GoogleAppsScript.Drive.Folder} The final folder in the path.
  */
-function getOrCreateFolder(folderName) {
-  const folders = DriveApp.getFoldersByName(folderName);
-  if (folders.hasNext()) return folders.next();
-  Logger.log(`Creating new folder: "${folderName}".`);
-  return DriveApp.createFolder(folderName);
+function getOrCreateFolder(path) {
+  let currentFolder = DriveApp.getRootFolder();
+  const folderNames = path.split('/');
+
+  for (const folderName of folderNames) {
+    const trimmedName = folderName.trim();
+    if (trimmedName === '') continue;
+
+    const folders = currentFolder.getFoldersByName(trimmedName);
+    if (folders.hasNext()) {
+      currentFolder = folders.next();
+    } else {
+      Logger.log(`Creating subfolder: "${trimmedName}" in folder "${currentFolder.getName()}"`);
+      currentFolder = currentFolder.createFolder(trimmedName);
+    }
+  }
+  return currentFolder;
 }
