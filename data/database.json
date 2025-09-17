@@ -1,0 +1,138 @@
+[
+    {
+        "id": 1,
+        "name": "Implement User Authentication",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-sky-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z\" /></svg>",
+        "type": "Development",
+        "summary": "Set up login, registration, and password reset flows.",
+        "notes": [
+            { "id": 101, "date": "2025-10-10", "text": "Use OAuth 2.0 for Google and GitHub providers." },
+            { "id": 102, "date": "2025-10-12", "text": "Ensure all password fields are properly hashed using bcrypt." },
+            { "id": 103, "date": "2025-10-14", "text": "The password reset token should expire after 1 hour." }
+        ],
+        "status": "Open",
+        "priority": "High",
+        "dueDate": "2025-10-15",
+        "dueTime": "17:00",
+        "completed": false,
+        "tags": ["API", "Security", "Backend"]
+    },
+    {
+        "id": 2,
+        "name": "Design Landing Page Mockups",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-purple-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\" /><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z\" /></svg>",
+        "type": "Design",
+        "summary": "Create high-fidelity mockups in Figma for desktop and mobile.",
+        "notes": [
+            { "id": 201, "date": "2025-09-25", "text": "Focus on a clean, modern aesthetic. We need a hero section, feature list, pricing table, and a contact form." },
+            { "id": 202, "date": "2025-09-28", "text": "Use the new brand color palette. Get feedback from the marketing team by Friday." }
+        ],
+        "status": "Open",
+        "priority": "Medium",
+        "dueDate": "2025-09-30",
+        "dueTime": "23:59",
+        "completed": false,
+        "tags": ["UI/UX", "Figma", "Marketing"]
+    },
+    {
+        "id": 3,
+        "name": "Fix API Endpoint Bug #582",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-red-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636\" /></svg>",
+        "type": "Bug Fix",
+        "summary": "The /users/{id}/profile endpoint is returning a 500 error.",
+        "notes": [
+            { "id": 301, "date": "2025-09-08", "text": "The issue seems to be related to a null pointer exception when a user has no profile picture." },
+            { "id": 302, "date": "2025-09-09", "text": "Add a check to handle this case gracefully. Also, add unit tests to prevent regressions." }
+        ],
+        "status": "Done",
+        "priority": "High",
+        "dueDate": "2025-09-10",
+        "dueTime": "12:00",
+        "completed": true,
+        "tags": ["API", "Backend", "Urgent"]
+    },
+    {
+        "id": 4,
+        "name": "Weekly Team Sync",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-amber-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z\" /></svg>",
+        "type": "Meeting",
+        "summary": "Discuss progress, blockers, and plan for the next sprint.",
+        "notes": [
+            { "id": 401, "date": "2025-09-18", "text": "Agenda:\n1. Review of last week's goals.\n2. Demo of new features.\n3. Open floor for blockers.\n4. Sprint planning for next week." }
+        ],
+        "status": "Open",
+        "priority": "Low",
+        "dueDate": "2025-09-20",
+        "dueTime": "10:00",
+        "completed": false,
+        "tags": ["Team", "Planning", "Condo"]
+    },
+    {
+        "id": 5,
+        "name": "Write Documentation for API",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-green-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z\" /></svg>",
+        "type": "Documentation",
+        "summary": "Create a clear and concise guide for all public endpoints.",
+        "notes": [
+            { "id": 501, "date": "2025-10-20", "text": "Use Swagger/OpenAPI for automatic generation where possible." },
+            { "id": 502, "date": "2025-10-22", "text": "Include code examples for each endpoint in multiple languages (JS, Python, Java)." }
+        ],
+        "status": "Open",
+        "priority": "Medium",
+        "dueDate": "2025-11-01",
+        "dueTime": "",
+        "completed": false,
+        "tags": ["API", "Docs"]
+    },
+    {
+        "id": 6,
+        "name": "Setup CI/CD Pipeline",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-sky-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z\" /><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\" /></svg>",
+        "type": "Development",
+        "summary": "Automate testing and deployment using GitHub Actions.",
+        "notes": [
+            { "id": 601, "date": "2025-10-18", "text": "Configure separate workflows for development and production branches." },
+            { "id": 602, "date": "2025-10-20", "text": "The production workflow should only trigger on a new tag." }
+        ],
+        "status": "Open",
+        "priority": "High",
+        "dueDate": "2025-10-25",
+        "dueTime": "18:00",
+        "completed": false,
+        "tags": ["DevOps", "CI/CD", "Backend"]
+    },
+    {
+        "id": 7,
+        "name": "Create new icons for settings page",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-purple-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01\" /></svg>",
+        "type": "Design",
+        "summary": "Design a consistent set of 10-12 icons for the user settings area.",
+        "notes": [
+            { "id": 701, "date": "2025-11-01", "text": "Icons needed for: Profile, Notifications, Billing, Security, Integrations, API Keys, etc." },
+            { "id": 702, "date": "2025-11-05", "text": "Should be in SVG format and follow the main brand style." }
+        ],
+        "status": "On Hold",
+        "priority": "Low",
+        "dueDate": "2025-11-15",
+        "dueTime": "",
+        "completed": false,
+        "tags": ["UI/UX", "Assets", "Social"]
+    },
+    {
+        "id": 8,
+        "name": "Mobile view overflows on login",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-6 w-6 text-red-500\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z\" /></svg>",
+        "type": "Bug Fix",
+        "summary": "On screens smaller than 375px, the main container overflows horizontally.",
+        "notes": [
+            { "id": 801, "date": "2025-09-20", "text": "This is likely a padding or margin issue on the main form element. Check Tailwind CSS classes and ensure it's fully responsive." },
+            { "id": 802, "date": "2025-09-21", "text": "Test on iPhone SE and other small devices." }
+        ],
+        "status": "Open",
+        "priority": "Medium",
+        "dueDate": "2025-09-17",
+        "dueTime": "09:00",
+        "completed": false,
+        "tags": ["Frontend", "CSS", "Responsive", "Domestic"]
+    }
+]

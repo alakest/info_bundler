@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2 { font-family: 'Merriweather', serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <div class="container mx-auto p-6 lg:p-8">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-slate-900">State Management</h1>
+            <p class="text-slate-600 mt-1">Export the current application state or import a previous state.</p>
+            <a href="index.html" class="text-sky-600 hover:text-sky-800 transition-colors mt-2 inline-block">&larr; Back to Dashboard</a>
+        </header>
+
+        <main class="space-y-8">
+            <!-- Export Section -->
+            <section class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold mb-4">Export State</h2>
+                <p class="mb-4 text-sm text-slate-600">Click the button to generate a JSON representation of the current application state. You can save this text to a file for backup or versioning.</p>
+                <button id="export-btn" class="px-4 py-2 font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors">Export Current State</button>
+                <textarea id="export-area" class="w-full h-64 mt-4 p-3 font-mono text-sm bg-slate-50 border border-slate-300 rounded-md" readonly placeholder="Exported JSON will appear here..."></textarea>
+            </section>
+
+            <!-- Import Section -->
+            <section class="bg-white p-6 rounded-lg shadow-sm border border-rose-300">
+                <h2 class="text-xl font-bold mb-2 text-rose-800">Import State</h2>
+                <div class="p-4 mb-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-md">
+                    <p><strong class="font-semibold">Warning:</strong> This is a destructive action. Importing a new state will completely overwrite all existing tasks and data. It cannot be undone.</p>
+                </div>
+                <p class="mb-4 text-sm text-slate-600">Paste a previously exported JSON state into the text area below and click the import button.</p>
+                <textarea id="import-area" class="w-full h-64 mt-4 p-3 font-mono text-sm bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500" placeholder="Paste a valid JSON state here..."></textarea>
+                <button id="import-btn" class="mt-4 px-4 py-2 font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors">Import This State</button>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/js/state-manager.js"></script>
+</body>
+</html>
