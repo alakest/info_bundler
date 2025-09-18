@@ -2,120 +2,206 @@
  * @OnlyCurrentDoc
  */
 
-// Configuration constants
+// --- CONFIGURATION ---
 const CONFIG_FOLDER_NAME = "Email Exporter Config";
 const CONFIG_FILE_NAME = "config.json";
+const PROCESSED_LABEL_NAME = "PDF-Exported";
+const TRIGGER_FUNCTION_NAME = "exportEmailsAsPDFs";
+const SCRIPT_PROPERTIES = PropertiesService.getScriptProperties();
+
+// =================================================================
+// ============ USER-FACING CONTROL FUNCTIONS ======================
+// =================================================================
 
 /**
- * Retrieves configuration settings from a JSON file located in a specific Google Drive folder.
- *
- * @returns {object} The configuration object with 'gmailQuery' and 'driveFolderName'.
- * @throws {Error} If the configuration folder or file is not found, or if the file content is not valid JSON.
+ * STARTS the batch export process for multiple jobs.
+ * Clears any old state and creates a new trigger.
  */
-function getConfig() {
-  const configFolders = DriveApp.getFoldersByName(CONFIG_FOLDER_NAME);
-  if (!configFolders.hasNext()) {
-    throw new Error(`Configuration folder not found. Please create a folder named "${CONFIG_FOLDER_NAME}" in your Google Drive.`);
-  }
-  const configFolder = configFolders.next();
+function startExport() {
+  stopExport();
 
-  const configFiles = configFolder.getFilesByName(CONFIG_FILE_NAME);
-  if (!configFiles.hasNext()) {
-    throw new Error(`Configuration file not found. Please create a file named "${CONFIG_FILE_NAME}" inside the "${CONFIG_FOLDER_NAME}" folder.`);
+  if (!GmailApp.getUserLabelByName(PROCESSED_LABEL_NAME)) {
+    GmailApp.createLabel(PROCESSED_LABEL_NAME);
   }
-  const configFile = configFiles.next();
 
-  try {
-    const configContent = configFile.getBlob().getDataAsString();
-    return JSON.parse(configContent);
-  } catch (e) {
-    throw new Error(`Failed to parse "${CONFIG_FILE_NAME}". Please ensure it is a valid JSON file. Error: ${e.message}`);
-  }
+  SCRIPT_PROPERTIES.setProperties({
+    'currentConfigIndex': '0',
+    'consecutiveEmptyJobs': '0'
+  });
+
+  ScriptApp.newTrigger(TRIGGER_FUNCTION_NAME)
+      .timeBased()
+      .everyMinutes(10)
+      .create();
+
+  Logger.log(`Trigger created for multi-job export. The process will run every 10 minutes.`);
+  Logger.log(`To stop the process, run the "stopExport" function.`);
+
+  exportEmailsAsPDFs();
 }
 
 /**
- * Retrieves an existing Google Drive folder by name, or creates it if it doesn't exist.
- *
- * @param {string} folderName The name of the folder to find or create.
- * @returns {GoogleAppsScript.Drive.Folder} The Folder object.
+ * STOPS the batch export process completely.
+ * Deletes triggers and all saved progress.
  */
-function getOrCreateFolder(folderName) {
-  const folders = DriveApp.getFoldersByName(folderName);
-  if (folders.hasNext()) {
-    Logger.log(`Found existing folder: "${folderName}".`);
-    return folders.next();
+function stopExport() {
+  const triggers = ScriptApp.getProjectTriggers();
+  for (const trigger of triggers) {
+    if (trigger.getHandlerFunction() === TRIGGER_FUNCTION_NAME) {
+      ScriptApp.deleteTrigger(trigger);
+    }
   }
-  Logger.log(`Creating new folder: "${folderName}".`);
-  return DriveApp.createFolder(folderName);
+  SCRIPT_PROPERTIES.deleteAllProperties();
+  Logger.log("Export process stopped. All triggers and saved progress have been deleted.");
 }
 
+
+// =================================================================
+// ============ CORE LOGIC (RUNS ON TRIGGER) =======================
+// =================================================================
+
 /**
- * The main function to run the email export process.
- * It reads a configuration, searches for emails, converts them to PDF, and saves them to Google Drive.
+ * Processes a batch of emails for one of the configured jobs.
+ * Cycles through jobs on each run.
+ * DO NOT RUN THIS FUNCTION DIRECTLY. Use startExport().
  */
 function exportEmailsAsPDFs() {
   try {
-    Logger.log("Starting email to PDF export process...");
-
-    const config = getConfig();
-    const { gmailQuery, driveFolderName } = config;
-
-    if (!gmailQuery || !driveFolderName) {
-      throw new Error("Invalid configuration. The 'config.json' file must contain 'gmailQuery' and 'driveFolderName' properties.");
+    const configs = getConfig();
+    if (!Array.isArray(configs) || configs.length === 0) {
+      throw new Error("Configuration file is not a valid JSON array or is empty.");
     }
 
-    Logger.log(`Using Gmail query: "${gmailQuery}"`);
-    Logger.log(`Using destination folder: "${driveFolderName}"`);
+    let configIndex = parseInt(SCRIPT_PROPERTIES.getProperty('currentConfigIndex')) || 0;
+    let consecutiveEmptyJobs = parseInt(SCRIPT_PROPERTIES.getProperty('consecutiveEmptyJobs')) || 0;
 
-    const destinationFolder = getOrCreateFolder(driveFolderName);
-    const threads = GmailApp.search(gmailQuery);
+    if (configIndex >= configs.length) configIndex = 0;
 
-    if (threads.length === 0) {
-      Logger.log("No email threads found matching the query.");
+    Logger.log(`--- Starting batch for job ${configIndex + 1} of ${configs.length} ---`);
+
+    const currentConfig = configs[configIndex];
+    const { gmailQuery, driveFolderName } = currentConfig;
+
+    if (!gmailQuery || !driveFolderName) {
+      Logger.log(`Skipping job ${configIndex + 1} due to missing 'gmailQuery' or 'driveFolderName'.`);
+      consecutiveEmptyJobs++;
+    } else {
+      const processedLabel = GmailApp.getUserLabelByName(PROCESSED_LABEL_NAME);
+      const effectiveQuery = `${gmailQuery} -label:"${PROCESSED_LABEL_NAME}"`;
+      const destinationFolder = getOrCreateFolder(driveFolderName);
+      const threads = GmailApp.search(effectiveQuery, 0, 50);
+
+      if (threads.length === 0) {
+        Logger.log(`No new emails found for query: "${gmailQuery}"`);
+        consecutiveEmptyJobs++;
+      } else {
+        consecutiveEmptyJobs = 0;
+        Logger.log(`Found ${threads.length} new threads for query: "${gmailQuery}"`);
+
+        const startTime = Date.now();
+        const timeLimit = 4 * 60 * 1000;
+
+        for (const thread of threads) {
+            if (Date.now() - startTime > timeLimit) {
+                Logger.log("Approaching execution time limit. Pausing job to continue in the next cycle.");
+                // State is not updated, so the same job will run again next time.
+                return;
+            }
+            processThread(thread, destinationFolder);
+            thread.addLabel(processedLabel);
+        }
+      }
+    }
+
+    if (consecutiveEmptyJobs >= configs.length) {
+      Logger.log("All jobs have found no new emails in a full cycle. Stopping the export process.");
+      stopExport();
       return;
     }
 
-    Logger.log(`Found ${threads.length} email thread(s). Processing messages...`);
+    configIndex = (configIndex + 1) % configs.length;
 
-    threads.forEach((thread) => {
-      const messages = thread.getMessages();
-      messages.forEach((message) => {
-        try {
-          const subject = message.getSubject();
-          const date = message.getDate();
-
-          // Sanitize the subject to create a valid file name
-          const sanitizedSubject = subject.replace(/[\\/:"*?<>|]/g, '_');
-          const timestamp = Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyy-MM-dd_HH-mm-ss");
-          const fileName = `${timestamp}_${sanitizedSubject}.pdf`;
-
-          let htmlContent = message.getBody();
-          // If the message has no HTML body, use the plain text body wrapped in <pre> tags
-          if (!htmlContent) {
-            const plainBody = message.getPlainBody();
-            htmlContent = `<pre>${plainBody}</pre>`;
-          }
-
-          // Create a blob from the HTML content and convert it to a PDF
-          const htmlBlob = Utilities.newBlob(htmlContent, 'text/html', `${sanitizedSubject}.html`);
-          const pdfBlob = htmlBlob.getAs('application/pdf');
-          pdfBlob.setName(fileName);
-
-          // Save the PDF file to the destination folder
-          destinationFolder.createFile(pdfBlob);
-          Logger.log(`Successfully created and saved PDF: "${fileName}"`);
-
-        } catch (e) {
-          // Log errors for individual messages but continue the script
-          Logger.log(`Could not process message with subject "${message.getSubject()}". Error: ${e.message}`);
-        }
-      });
+    SCRIPT_PROPERTIES.setProperties({
+      'currentConfigIndex': configIndex.toString(),
+      'consecutiveEmptyJobs': consecutiveEmptyJobs.toString()
     });
 
-    Logger.log("Email to PDF export process completed successfully.");
+    Logger.log(`Batch finished. Next run will process job index: ${configIndex}.`);
 
   } catch (e) {
-    // Log fatal errors that stop the script
-    Logger.log(`A fatal error occurred: ${e.message}`);
+    Logger.log(`A fatal error occurred: ${e.message}. The process will be stopped to prevent errors.`);
+    stopExport();
   }
+}
+
+/**
+ * Processes a single email thread, converting all its messages to PDF.
+ */
+function processThread(thread, destinationFolder) {
+    const messages = thread.getMessages();
+    messages.forEach((message) => {
+        try {
+            const subject = message.getSubject();
+            const date = message.getDate();
+            const sanitizedSubject = subject.replace(/[\\/:"*?<>|]/g, '_');
+            const timestamp = Utilities.formatDate(date, Session.getScriptTimeZone(), "yyyy-MM-dd_HH-mm-ss");
+            const fileName = `${timestamp}_${sanitizedSubject}.pdf`;
+
+            let htmlContent = message.getBody();
+            if (!htmlContent) htmlContent = `<pre>${message.getPlainBody()}</pre>`;
+
+            const htmlBlob = Utilities.newBlob(htmlContent, 'text/html');
+            const pdfBlob = htmlBlob.getAs('application/pdf');
+            pdfBlob.setName(fileName);
+
+            destinationFolder.createFile(pdfBlob);
+        } catch (e) {
+            Logger.log(`Could not process message with subject "${message.getSubject()}". Error: ${e.message}`);
+        }
+    });
+}
+
+// =================================================================
+// ============ HELPER FUNCTIONS ===================================
+// =================================================================
+
+/**
+ * Retrieves configuration settings from a JSON file.
+ */
+function getConfig() {
+  const configFolders = DriveApp.getFoldersByName(CONFIG_FOLDER_NAME);
+  if (!configFolders.hasNext()) throw new Error(`Config folder "${CONFIG_FOLDER_NAME}" not found.`);
+
+  const configFiles = configFolders.next().getFilesByName(CONFIG_FILE_NAME);
+  if (!configFiles.hasNext()) throw new Error(`Config file "${CONFIG_FILE_NAME}" not found.`);
+
+  try {
+    return JSON.parse(configFiles.next().getBlob().getDataAsString());
+  } catch (e) {
+    throw new Error(`Failed to parse "${CONFIG_FILE_NAME}". Please ensure it's a valid JSON array. Error: ${e.message}`);
+  }
+}
+
+/**
+ * Retrieves or creates a Google Drive folder, supporting nested paths.
+ * @param {string} path The folder path, e.g., "Parent/Child/Grandchild".
+ * @returns {GoogleAppsScript.Drive.Folder} The final folder in the path.
+ */
+function getOrCreateFolder(path) {
+  let currentFolder = DriveApp.getRootFolder();
+  const folderNames = path.split('/');
+
+  for (const folderName of folderNames) {
+    const trimmedName = folderName.trim();
+    if (trimmedName === '') continue;
+
+    const folders = currentFolder.getFoldersByName(trimmedName);
+    if (folders.hasNext()) {
+      currentFolder = folders.next();
+    } else {
+      Logger.log(`Creating subfolder: "${trimmedName}" in folder "${currentFolder.getName()}"`);
+      currentFolder = currentFolder.createFolder(trimmedName);
+    }
+  }
+  return currentFolder;
 }
